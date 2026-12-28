@@ -299,11 +299,13 @@ mark { background: rgba(255, 212, 0, 0.45); color: inherit; border-radius: 2px; 
 .page.wide { max-width: none; }
 .page.wide > :not(.editor) { max-width: 724px; margin-left: 0; margin-right: 0; }
 .crumbs { display: flex; align-items: center; gap: 2px; font-size: 13px; min-width: 0; overflow: hidden; color: var(--text-dim); }
-.crumb-link { padding: 2px 5px; border-radius: 4px; white-space: nowrap; }
-.crumb-link:hover { background: var(--bg-hover); }
-.crumb-more { border: none; background: transparent; padding: 2px 6px; border-radius: 4px; }
-.crumb-more:hover { background: var(--bg-hover); }
-.crumbs .here { padding: 2px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 层级分隔符 + 祖先弱化、当前页加重，让面包屑读得出层级关系。 */
+.crumb-sep { color: var(--text-dim); opacity: 0.55; flex: none; user-select: none; padding: 0 1px; }
+.crumb-link { padding: 2px 5px; border-radius: 4px; white-space: nowrap; color: var(--text-dim); }
+.crumb-link:hover { background: var(--bg-hover); color: var(--text); }
+.crumb-more { border: none; background: transparent; padding: 2px 6px; border-radius: 4px; color: var(--text-dim); }
+.crumb-more:hover { background: var(--bg-hover); color: var(--text); }
+.crumbs .here { padding: 2px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); font-weight: 600; }
 .crumbs-menu { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); padding: 4px; max-height: 50vh; overflow: auto; min-width: 150px; }
 .crumb-item { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 5px; font-size: 13px; white-space: nowrap; }
 .crumb-item:hover { background: var(--bg-hover); }

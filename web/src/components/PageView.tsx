@@ -1,6 +1,6 @@
 // 页面容器：标题、图标、封面、面包屑、编辑器、自动保存、草稿恢复、远端变更与冲突。
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -560,36 +560,50 @@ function Breadcrumbs({ crumbs }: { crumbs: PageRef[] }) {
   return (
     <nav className="crumbs" aria-label="面包屑">
       {items.map((item, index) => {
+        const sep =
+          index > 0 ? (
+            <span className="crumb-sep" aria-hidden="true">
+              /
+            </span>
+          ) : null;
         if (item.kind === "more") {
           return (
-            <span key="more" className="crumb-more-wrap">
-              <button
-                ref={buttonRef}
-                type="button"
-                className="crumb-more"
-                data-testid="crumbs-more"
-                aria-label="显示更多上级页面"
-                onClick={() => {
-                  const rect = buttonRef.current?.getBoundingClientRect();
-                  if (rect) setPos({ left: rect.left, top: rect.bottom + 4 });
-                  setOpen((v) => !v);
-                }}
-              >
-                …
-              </button>
-              {open ? <CrumbsMenu hidden={item.hidden} pos={pos} onClose={() => setOpen(false)} /> : null}
-            </span>
+            <Fragment key="more">
+              {sep}
+              <span className="crumb-more-wrap">
+                <button
+                  ref={buttonRef}
+                  type="button"
+                  className="crumb-more"
+                  data-testid="crumbs-more"
+                  aria-label="显示更多上级页面"
+                  onClick={() => {
+                    const rect = buttonRef.current?.getBoundingClientRect();
+                    if (rect) setPos({ left: rect.left, top: rect.bottom + 4 });
+                    setOpen((v) => !v);
+                  }}
+                >
+                  …
+                </button>
+                {open ? <CrumbsMenu hidden={item.hidden} pos={pos} onClose={() => setOpen(false)} /> : null}
+              </span>
+            </Fragment>
           );
         }
         const last = index === items.length - 1;
-        return last ? (
-          <span key={item.crumb.id} className="here">
-            {item.crumb.title || "无标题"}
-          </span>
-        ) : (
-          <Link key={item.crumb.id} to={`/p/${item.crumb.id}`} className="crumb-link">
-            {item.crumb.title || "无标题"}
-          </Link>
+        return (
+          <Fragment key={item.crumb.id}>
+            {sep}
+            {last ? (
+              <span className="here" aria-current="page">
+                {item.crumb.title || "无标题"}
+              </span>
+            ) : (
+              <Link to={`/p/${item.crumb.id}`} className="crumb-link">
+                {item.crumb.title || "无标题"}
+              </Link>
+            )}
+          </Fragment>
         );
       })}
     </nav>
