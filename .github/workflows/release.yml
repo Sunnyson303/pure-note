@@ -1,0 +1,61 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - run: pnpm --dir web install --frozen-lockfile
+      - run: pnpm --dir web build
+      - name: Build universal app and dmg
+        working-directory: crates/desktop
+        run: pnpm dlx @tauri-apps/cli@2.13.1 build --target universal-apple-darwin --bundles app,dmg
+      - name: Prepare release assets
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          DMG="target/universal-apple-darwin/release/bundle/dmg/pure-note_${VERSION}_universal.dmg"
+          test -f "$DMG"
+          mkdir -p release-assets
+          cp "$DMG" release-assets/
+          (cd release-assets && shasum -a 256 ./*.dmg > SHA256SUMS)
+          ls -lh release-assets
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cat > release-notes.md <<EOF
+          ## pure-note v${VERSION}
+
+          首个 macOS 通用安装包（Apple Silicon + Intel）。
+
+          - 文件名：pure-note_${VERSION}_universal.dmg
+          - 系统要求：macOS 12 及以上
+          - 安装：打开 dmg，把 pure-note.app 拖入「应用程序」
+          - 本安装包为本地 ad-hoc 签名、未做 Apple 公证；首次打开若提示无法验证开发者，请右键选择「打开」，或在「系统设置 → 隐私与安全性」中允许
+          - SHA256 见同页 SHA256SUMS
+
+          功能：本地文档存储、页面树、FTS 中文搜索、Markdown 导入导出、块编辑器、时间线看板、自动备份恢复、主题色。
+          EOF
+          gh release create "$GITHUB_REF_NAME" release-assets/*.dmg release-assets/SHA256SUMS \
+            --title "pure-note v${VERSION}" --notes-file release-notes.md
