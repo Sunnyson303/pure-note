@@ -30,12 +30,17 @@
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
 }
 
-/* 主题色：与浅色/深色外观正交，只换强调色。 */
+/* 主题色：与浅色/深色外观正交，同时影响强调色与背景底色。 */
 :root[data-accent="green"] { --accent: #0f7b6c; }
 :root[data-accent="purple"] { --accent: #6940a5; }
 :root[data-accent="orange"] { --accent: #d9730d; }
 :root[data-accent="pink"] { --accent: #ad1a72; }
 :root[data-accent="red"] { --accent: #d44c47; }
+:root[data-accent] {
+  --bg: color-mix(in srgb, var(--accent) 5%, #fff);
+  --bg-side: color-mix(in srgb, var(--accent) 6%, #f7f6f3);
+  --code-bg: color-mix(in srgb, var(--accent) 5%, #f6f6f4);
+}
 
 :root[data-theme="dark"] {
   --bg: #191919;
@@ -67,6 +72,11 @@
 :root[data-theme="dark"][data-accent="orange"] { --accent: #e89b4c; }
 :root[data-theme="dark"][data-accent="pink"] { --accent: #e255a1; }
 :root[data-theme="dark"][data-accent="red"] { --accent: #ff7369; }
+:root[data-theme="dark"][data-accent] {
+  --bg: color-mix(in srgb, var(--accent) 10%, #191919);
+  --bg-side: color-mix(in srgb, var(--accent) 12%, #202020);
+  --code-bg: color-mix(in srgb, var(--accent) 10%, #252525);
+}
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
