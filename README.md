@@ -8,7 +8,7 @@
 - `crates/server`（`pure-note-server`）：axum 的 `/api/v1` 全部接口、OpenAPI、SSE 事件流、静态资源嵌入、Host/Origin 校验、本机浏览器访问端口与自动备份调度。
 - `crates/desktop`（`pure-note-desktop`）：Tauri 2 薄外壳；进程内启动同一服务，窗口加载 `http://127.0.0.1:<随机端口>`。
 - `web`：React 19 + TypeScript 5.9 + Vite 8 + zustand + TipTap 3.35 的前端。
-- 重建规范见 `build.md`；生成的接口类型在 `openapi/openapi.json` 与 `web/src/api/schema.d.ts`。
+- 生成的接口类型在 `openapi/openapi.json` 与 `web/src/api/schema.d.ts`。
 
 ## 开发
 
