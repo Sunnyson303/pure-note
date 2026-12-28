@@ -105,6 +105,9 @@ export function Timeline({ pageId, boardKey, onError, onRemove }: TimelineProps)
   }, [pageId, treeSeq]);
 
   const leftWidth = prefs.listHidden ? LEFT_COLLAPSED : LEFT_WIDTH;
+  // rows 加载前没有 .tl-grid 可测量；数据到达后需要重新执行这个 effect，
+  // 否则 width 会一直是 0，日期区只能铺到最小宽度（7 天）。
+  const gridReady = rows !== null && rows.length > 0;
 
   useLayoutEffect(() => {
     const el = gridRef.current;
@@ -115,7 +118,7 @@ export function Timeline({ pageId, boardKey, onError, onRemove }: TimelineProps)
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [leftWidth]);
+  }, [leftWidth, gridReady]);
 
   useEffect(() => {
     if (!justAdded) return;

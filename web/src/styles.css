@@ -68,7 +68,7 @@ button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 input, textarea { background: var(--bg); }
 input:disabled { opacity: 0.6; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+:focus, :focus-visible { outline: none; }
 hr { border: none; border-top: 1px solid var(--border); margin: 6px 0; }
 mark { background: rgba(255, 212, 0, 0.45); color: inherit; border-radius: 2px; padding: 0 1px; }
 ::selection { background: rgba(35, 131, 226, 0.25); }
@@ -438,7 +438,6 @@ mark { background: rgba(255, 212, 0, 0.45); color: inherit; border-radius: 2px; 
 .editor .ProseMirror [data-type="details"].is-open > div > [data-type="detailsContent"] { display: block; }
 .editor .ProseMirror [data-type="details"] summary, .editor .ProseMirror [data-type="detailsSummary"] { cursor: pointer; font-weight: 500; }
 .editor .ProseMirror img { max-width: 100%; height: auto; border-radius: 6px; }
-.editor .ProseMirror .ProseMirror-selectednode { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .editor .ProseMirror p.is-editor-empty:first-child::before { content: "输入 / 插入块"; color: var(--text-dim); float: left; height: 0; pointer-events: none; }
 .page.wide .editor .ProseMirror > :not(.node-timelineBoard) { max-width: 724px; margin-left: 0; margin-right: 0; }
 .page.wide .editor .ProseMirror > .node-timelineBoard { margin-left: 0; }
@@ -450,7 +449,6 @@ mark { background: rgba(255, 212, 0, 0.45); color: inherit; border-radius: 2px; 
 .editor .ProseMirror .code-block pre code { font-size: 14px; }
 
 .image-block { margin: 10px 0; }
-.image-block.selected .image-wrap { outline: 2px solid var(--accent); }
 .image-wrap { position: relative; display: inline-block; max-width: 100%; }
 .image-wrap img { display: block; max-width: 100%; border-radius: 6px; }
 .image-missing { padding: 24px; background: var(--bg-side); border-radius: 6px; color: var(--text-dim); }
@@ -463,7 +461,6 @@ mark { background: rgba(255, 212, 0, 0.45); color: inherit; border-radius: 2px; 
 .image-pending.failed { border-color: var(--danger); color: var(--danger); flex-wrap: wrap; }
 .page-link { display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; border-radius: 4px; background: transparent; text-decoration: none; cursor: pointer; }
 .page-link.dead { color: var(--text-dim); text-decoration: line-through; cursor: default; }
-.page-link.selected { outline: 2px solid var(--accent); }
 .page-link-icon { display: inline-flex; }
 .timeline-board { margin: 12px 0; }
 .tl-pending { padding: 10px 14px; border: 1px dashed var(--border); border-radius: 8px; display: flex; justify-content: space-between; align-items: center; color: var(--text-dim); }
