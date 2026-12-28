@@ -152,6 +152,8 @@ mark { background: rgba(255, 212, 0, 0.45); color: inherit; border-radius: 2px; 
 .app { display: flex; height: 100vh; height: 100dvh; overflow: hidden; }
 .main { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; overflow: hidden; }
 .topbar { min-height: 40px; padding: 8px 16px; display: flex; align-items: center; gap: 12px; flex: none; }
+/* 侧边栏收起时左上角有展开按钮；顶栏要给它让出位置，避免和面包屑/标题重叠。 */
+.main.sidebar-collapsed > .topbar:not(.sidebar-expand-bar) { padding-left: 56px; }
 .status { margin-left: auto; font-size: 12px; color: var(--text-dim); white-space: nowrap; }
 .status.bad { color: var(--danger); }
 .scroll { flex: 1; overflow-y: auto; }

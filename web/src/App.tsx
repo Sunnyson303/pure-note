@@ -154,7 +154,7 @@ function Shell() {
         onSettings={() => setSettingsOpen(true)}
         onData={(parent) => setData({ parent })}
       />
-      <main className="main">
+      <main className={`main ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
         {sidebarCollapsed ? (
           <div className="topbar sidebar-expand-bar" style={{ position: "absolute", zIndex: 5 }}>
             <button
