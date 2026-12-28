@@ -554,7 +554,15 @@ export interface components {
             first: boolean;
         };
         PreferencesDto: {
+            accent: string;
             theme: string;
+        };
+        /** @description PUT /preferences 的请求体：两个字段都可省略（只改其中一项）。 */
+        PutPreferencesRequest: {
+            /** @default null */
+            accent: string | null;
+            /** @default null */
+            theme: string | null;
         };
         RestoreDto: {
             attachments: number;
@@ -1148,7 +1156,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PreferencesDto"];
+                "application/json": components["schemas"]["PutPreferencesRequest"];
             };
         };
         responses: {

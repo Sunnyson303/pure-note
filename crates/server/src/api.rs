@@ -291,6 +291,15 @@ pub struct AttachmentDto {
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct PreferencesDto {
     pub theme: String,
+    pub accent: String,
+}
+
+/// PUT /preferences 的请求体：两个字段都可省略（只改其中一项）。
+#[derive(Debug, Default, Deserialize, ToSchema)]
+#[serde(default)]
+pub struct PutPreferencesRequest {
+    pub theme: Option<String>,
+    pub accent: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
@@ -802,18 +811,26 @@ pub async fn get_attachment(
 pub async fn get_preferences(State(st): State<AppState>) -> Json<PreferencesDto> {
     Json(PreferencesDto {
         theme: st.store.get_theme(),
+        accent: st.store.get_accent(),
     })
 }
 
-#[utoipa::path(put, path = "/api/v1/preferences", request_body = PreferencesDto,
+#[utoipa::path(put, path = "/api/v1/preferences", request_body = PutPreferencesRequest,
     responses((status = 200, body = PreferencesDto)))]
 pub async fn put_preferences(
     State(st): State<AppState>,
-    Json(req): Json<PreferencesDto>,
+    Json(req): Json<PutPreferencesRequest>,
 ) -> Result<Json<PreferencesDto>, ApiError> {
     let theme = req.theme.clone();
-    blocking(st.store.clone(), move |s| s.set_theme(&theme)).await?;
-    Ok(Json(PreferencesDto { theme: req.theme }))
+    let accent = req.accent.clone();
+    blocking(st.store.clone(), move |s| {
+        s.set_preferences(theme.as_deref(), accent.as_deref())
+    })
+    .await?;
+    Ok(Json(PreferencesDto {
+        theme: st.store.get_theme(),
+        accent: st.store.get_accent(),
+    }))
 }
 
 #[utoipa::path(get, path = "/api/v1/preferences/sidebar", responses((status = 200, body = SidebarDto)))]
@@ -990,6 +1007,7 @@ pub async fn openapi() -> Json<serde_json::Value> {
         CountDto,
         AttachmentDto,
         PreferencesDto,
+        PutPreferencesRequest,
         SidebarDto,
         AccessDto,
         ErrorBody,

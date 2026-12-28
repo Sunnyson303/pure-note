@@ -18,6 +18,16 @@
       }
     }
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    var accent = document.documentElement.getAttribute("data-accent");
+    if (!accent) {
+      try {
+        accent = localStorage.getItem("pure-note:accent");
+      } catch {
+        accent = null;
+      }
+    }
+    if (["blue", "green", "purple", "orange", "pink", "red"].indexOf(accent) < 0) accent = "blue";
+    document.documentElement.setAttribute("data-accent", accent);
   } catch {
     document.documentElement.setAttribute("data-theme", "light");
   }

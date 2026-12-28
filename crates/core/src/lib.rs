@@ -29,7 +29,7 @@ pub use crate::settings::{is_loopback_host, AutoBackup, Settings, DEFAULT_BROWSE
 pub use crate::snippet::Piece;
 pub use crate::store::{
     Attachment, NewPage, Page, PageNode, PagePatch, PageRef, Position, SearchHit, SidebarPrefs,
-    Store, TimelineRow, TrashItem, DEFAULT_THEME, SIDEBAR_DEFAULT_WIDTH, SIDEBAR_MAX_WIDTH,
-    SIDEBAR_MIN_WIDTH, THEMES, TRASH_TTL_MS,
+    Store, TimelineRow, TrashItem, ACCENTS, DEFAULT_ACCENT, DEFAULT_THEME, SIDEBAR_DEFAULT_WIDTH,
+    SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH, THEMES, TRASH_TTL_MS,
 };
 pub use crate::transfer::{Export, ImportReport};

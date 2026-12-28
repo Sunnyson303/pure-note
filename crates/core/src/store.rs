@@ -22,6 +22,9 @@ pub const MAX_ICON_BYTES: usize = 128;
 pub const TRASH_TTL_MS: i64 = 30 * 24 * 3600 * 1000;
 pub const THEMES: [&str; 3] = ["system", "light", "dark"];
 pub const DEFAULT_THEME: &str = "system";
+/// 可选的主题强调色，与浅色/深色外观正交。
+pub const ACCENTS: [&str; 6] = ["blue", "green", "purple", "orange", "pink", "red"];
+pub const DEFAULT_ACCENT: &str = "blue";
 pub const SIDEBAR_MIN_WIDTH: u32 = 180;
 pub const SIDEBAR_MAX_WIDTH: u32 = 480;
 pub const SIDEBAR_DEFAULT_WIDTH: u32 = 260;
@@ -868,14 +871,52 @@ impl Store {
     }
 
     pub fn set_theme(&self, theme: &str) -> Result<()> {
-        if !THEMES.contains(&theme) {
-            let shown: String = theme.chars().take(20).collect();
-            return Err(Error::InvalidInput(format!(
-                "主题只能是 system、light 或 dark，收到 \"{shown}\""
-            )));
-        }
+        self.set_preferences(Some(theme), None)
+    }
+
+    pub fn get_accent(&self) -> String {
         let conn = self.db();
-        Self::put_setting(&conn, "theme", theme)
+        match Self::get_setting(&conn, "accent").ok().flatten() {
+            Some(v) if ACCENTS.contains(&v.as_str()) => v,
+            _ => DEFAULT_ACCENT.to_string(),
+        }
+    }
+
+    pub fn set_accent(&self, accent: &str) -> Result<()> {
+        self.set_preferences(None, Some(accent))
+    }
+
+    /// 一次写入主题与主题色；先把两个值都校验完再开事务，避免只写了一半。
+    pub fn set_preferences(&self, theme: Option<&str>, accent: Option<&str>) -> Result<()> {
+        if theme.is_none() && accent.is_none() {
+            return Err(Error::InvalidInput("没有要保存的偏好设置".into()));
+        }
+        if let Some(theme) = theme {
+            if !THEMES.contains(&theme) {
+                let shown: String = theme.chars().take(20).collect();
+                return Err(Error::InvalidInput(format!(
+                    "主题只能是 system、light 或 dark，收到 \"{shown}\""
+                )));
+            }
+        }
+        if let Some(accent) = accent {
+            if !ACCENTS.contains(&accent) {
+                let shown: String = accent.chars().take(20).collect();
+                return Err(Error::InvalidInput(format!(
+                    "主题色只能是 blue、green、purple、orange、pink 或 red，收到 \"{shown}\""
+                )));
+            }
+        }
+        let mut conn = self.db();
+        let tx = conn.transaction()?;
+        if let Some(theme) = theme {
+            Self::put_setting(&tx, "theme", theme)?;
+        }
+        if let Some(accent) = accent {
+            Self::put_setting(&tx, "accent", accent)?;
+        }
+        tx.commit()?;
+        Ok(())
     }
 
     pub fn get_sidebar(&self) -> SidebarPrefs {
@@ -1890,6 +1931,30 @@ mod tests {
         s.set_theme("dark").unwrap();
         assert_eq!(s.get_theme(), "dark");
         assert!(s.set_theme("blue").is_err());
+    }
+
+    #[test]
+    fn accents_round_trip_with_default_blue() {
+        let s = store();
+        assert_eq!(s.get_accent(), "blue");
+        for accent in ACCENTS {
+            s.set_accent(accent).unwrap();
+            assert_eq!(s.get_accent(), accent);
+        }
+        assert!(s.set_accent("teal").is_err());
+        assert_eq!(s.get_accent(), "red");
+        Store::put_setting(&s.db(), "accent", "weird").unwrap();
+        assert_eq!(s.get_accent(), "blue");
+    }
+
+    #[test]
+    fn set_preferences_is_atomic_when_the_second_value_is_invalid() {
+        let s = store();
+        s.set_preferences(Some("dark"), Some("green")).unwrap();
+        assert!(s.set_preferences(Some("light"), Some("teal")).is_err());
+        assert_eq!(s.get_theme(), "dark");
+        assert_eq!(s.get_accent(), "green");
+        assert!(s.set_preferences(None, None).is_err());
     }
 
     #[test]

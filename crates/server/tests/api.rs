@@ -618,3 +618,67 @@ async fn auto_backup_settings_validation_is_reported_without_prefix() {
     assert_eq!(status["settings"]["keep"], 7);
     assert_eq!(status["writable"], true);
 }
+
+#[tokio::test]
+async fn accent_preference_round_trip_and_validation() {
+    let router = memory_router();
+    let value =
+        body_json(send(&router, make_req(Method::GET, "/api/v1/preferences", None)).await).await;
+    assert_eq!(value["theme"], "system");
+    assert_eq!(value["accent"], "blue");
+
+    let res = send(
+        &router,
+        make_req(
+            Method::PUT,
+            "/api/v1/preferences",
+            Some(&json!({"accent": "green"}).to_string()),
+        ),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::OK);
+    let value = body_json(res).await;
+    assert_eq!(value["accent"], "green");
+    assert_eq!(value["theme"], "system");
+
+    let res = send(
+        &router,
+        make_req(
+            Method::PUT,
+            "/api/v1/preferences",
+            Some(&json!({"theme": "dark", "accent": "purple"}).to_string()),
+        ),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::OK);
+    let value = body_json(res).await;
+    assert_eq!(value["theme"], "dark");
+    assert_eq!(value["accent"], "purple");
+
+    let res = send(
+        &router,
+        make_req(
+            Method::PUT,
+            "/api/v1/preferences",
+            Some(&json!({"accent": "teal"}).to_string()),
+        ),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::BAD_REQUEST);
+    assert!(body_json(res).await["error"]
+        .as_str()
+        .unwrap()
+        .contains("主题色只能是"));
+    // 失败时旧值不变
+    let value =
+        body_json(send(&router, make_req(Method::GET, "/api/v1/preferences", None)).await).await;
+    assert_eq!(value["accent"], "purple");
+    assert_eq!(value["theme"], "dark");
+
+    let res = send(
+        &router,
+        make_req(Method::PUT, "/api/v1/preferences", Some("{}")),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::BAD_REQUEST);
+}

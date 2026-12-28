@@ -175,8 +175,8 @@ export const api = {
   search: (q: string, limit = 20, signal?: AbortSignal) =>
     request<SearchHit[]>(`/search?q=${enc(q)}&limit=${limit}`, { signal }),
   getPreferences: () => request<Preferences>("/preferences"),
-  setPreferences: (theme: string) =>
-    request<Preferences>("/preferences", { method: "PUT", body: JSON.stringify({ theme }) }),
+  setPreferences: (body: { theme?: string; accent?: string }) =>
+    request<Preferences>("/preferences", { method: "PUT", body: JSON.stringify(body) }),
   getSidebar: () => request<SidebarPrefs>("/preferences/sidebar"),
   setSidebar: (body: SidebarPrefs) =>
     request<SidebarPrefs>("/preferences/sidebar", { method: "PUT", body: JSON.stringify(body) }),

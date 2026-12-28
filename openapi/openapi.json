@@ -602,7 +602,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PreferencesDto"
+                "$ref": "#/components/schemas/PutPreferencesRequest"
               }
             }
           },
@@ -1371,11 +1371,35 @@
       "PreferencesDto": {
         "type": "object",
         "required": [
-          "theme"
+          "theme",
+          "accent"
         ],
         "properties": {
+          "accent": {
+            "type": "string"
+          },
           "theme": {
             "type": "string"
+          }
+        }
+      },
+      "PutPreferencesRequest": {
+        "type": "object",
+        "description": "PUT /preferences 的请求体：两个字段都可省略（只改其中一项）。",
+        "properties": {
+          "accent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "theme": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
           }
         }
       },

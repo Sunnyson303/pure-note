@@ -6,7 +6,7 @@ use axum::http::{header, HeaderValue, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use rust_embed::RustEmbed;
 
-use pure_note_core::THEMES;
+use pure_note_core::{ACCENTS, THEMES};
 
 use crate::AppState;
 
@@ -24,6 +24,15 @@ pub fn inject_theme(html: &str, theme: &str) -> String {
         &format!("<html lang=\"zh-CN\" data-pref=\"{theme}\">"),
         1,
     )
+}
+
+/// 把已保存的主题色写进 <html data-accent>，首屏由 theme-init.js 直接读取。
+pub fn inject_accent(html: &str, accent: &str) -> String {
+    if !ACCENTS.contains(&accent) {
+        return html.to_string();
+    }
+    let needle = "<html lang=\"zh-CN\"";
+    html.replacen(needle, &format!("{needle} data-accent=\"{accent}\""), 1)
 }
 
 fn plain(status: StatusCode, message: &'static str) -> Response {
@@ -53,6 +62,7 @@ fn index(state: &AppState) -> Response {
     };
     let html = String::from_utf8_lossy(&file.data).to_string();
     let html = inject_theme(&html, &state.store.get_theme());
+    let html = inject_accent(&html, &state.store.get_accent());
     static_response("index.html", html.into_bytes(), "text/html")
 }
 
@@ -84,5 +94,15 @@ mod tests {
         assert!(inject_theme(html, "dark").contains("<html lang=\"zh-CN\" data-pref=\"dark\">"));
         assert_eq!(inject_theme(html, "weird"), html);
         assert!(!inject_theme(html, "system").contains("weird"));
+    }
+
+    #[test]
+    fn accent_is_injected_only_for_known_values() {
+        let html = "<html lang=\"zh-CN\"><body></body></html>";
+        assert!(inject_accent(html, "green").contains("data-accent=\"green\""));
+        assert_eq!(inject_accent(html, "teal"), html);
+        let themed = inject_theme(html, "dark");
+        assert!(inject_accent(&themed, "purple").contains("data-accent=\"purple\""));
+        assert!(inject_accent(&themed, "purple").contains("data-pref=\"dark\""));
     }
 }

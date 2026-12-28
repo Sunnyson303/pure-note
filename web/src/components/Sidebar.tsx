@@ -21,7 +21,7 @@ import type { FlatRow, MoveSpec, StepKind, Zone } from "../lib/tree";
 import { exportUrl, startDownload } from "../lib/transfer";
 import { useDismiss } from "../lib/useDismiss";
 import { PageIcon } from "./PageIcon";
-import { ThemeSwitch } from "./ThemeSwitch";
+import { AccentSwitch, ThemeSwitch } from "./ThemeSwitch";
 
 export interface SidebarProps {
   onError: (message: string) => void;
@@ -294,6 +294,7 @@ export function Sidebar({ onError, onSearch, onSettings, onData }: SidebarProps)
             <span>设置</span>
           </button>
           <ThemeSwitch onError={onError} />
+          <AccentSwitch onError={onError} />
         </div>
         <div className="sidebar-resize" onPointerDown={startResize} />
       </aside>
